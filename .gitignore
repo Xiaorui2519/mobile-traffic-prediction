@@ -1,0 +1,20 @@
+# Local Python environment
+.venv/
+
+# Python and notebook caches
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Downloaded raw data
+data/raw/
+
+# Local environment settings
+.env
+.env.*
+
+# Operating system files
+Thumbs.db
+.DS_Store
+
+.venv-check/

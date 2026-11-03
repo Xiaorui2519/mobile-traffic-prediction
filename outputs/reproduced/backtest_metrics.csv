@@ -1,0 +1,11 @@
+fold,model,mae,evaluated_hours
+1,Persistence,7.839182400969094,168
+1,Daily seasonal,10.061000022646148,168
+1,Linear regression,7.037393971325375,168
+1,Linear regression + hour,6.160171910694614,168
+1,Decision tree,7.099058268765299,168
+2,Persistence,7.345354461543572,168
+2,Daily seasonal,7.79741495091776,168
+2,Linear regression,6.201528513914024,168
+2,Linear regression + hour,5.247364473340186,168
+2,Decision tree,6.093330499881908,168

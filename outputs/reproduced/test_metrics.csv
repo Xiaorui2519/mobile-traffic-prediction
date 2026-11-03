@@ -1,0 +1,4 @@
+model,mae,evaluated_hours
+Persistence,7.637257281344955,216
+Daily seasonal,8.223422886717366,216
+Linear regression + hour,5.046011001164838,216
