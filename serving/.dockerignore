@@ -1,0 +1,11 @@
+**
+!Dockerfile
+!requirements.txt
+!main.py
+!modeling.py
+!evaluate.py
+!train_model.py
+!index.html
+!data/
+!data/processed/
+!data/processed/region_1_2013-11_hourly.csv

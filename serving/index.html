@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile Traffic Forecast</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #162a30; background: #edf4f3; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(24px, 8vw, 88px) 20px; }
+    main { max-width: 640px; margin: auto; }
+    h1 { font-size: clamp(28px, 6vw, 42px); letter-spacing: -.04em; line-height: 1.1; margin: 0; }
+    p { line-height: 1.55; }
+    .context { color: #4a6368; margin: 10px 0 26px; }
+    form { background: white; border: 1px solid #cbdcda; border-radius: 16px; padding: clamp(18px, 4vw, 32px); }
+    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    label { display: grid; gap: 7px; font-size: .92rem; font-weight: 650; }
+    input, button { font: inherit; border-radius: 8px; padding: 11px 12px; }
+    input { width: 100%; color: inherit; border: 1px solid #8da6a8; background: #fbfdfd; }
+    button { margin-top: 24px; width: 100%; border: 0; background: #075950; color: white; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .7; cursor: wait; }
+    :focus-visible { outline: 3px solid #0e8074; outline-offset: 3px; }
+    #result { margin-top: 20px; padding: 16px; border-radius: 10px; background: #e4f2ee; }
+    #result strong { font-size: 1.4rem; display: block; margin-top: 4px; font-variant-numeric: tabular-nums; }
+    footer { margin-top: 20px; text-align: right; font-size: .9rem; }
+    a { color: #075950; }
+    @media (max-width: 460px) { .fields { grid-template-columns: 1fr; gap: 14px; } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mobile Traffic Forecast</h1>
+    <p class="context">Milan grid square 1 · One-hour forecast · Times in Europe/Rome</p>
+    <form id="forecast">
+      <div class="fields">
+        <label>Forecast start hour (0–23)
+          <input name="hour" type="number" min="0" max="23" step="1" value="9" required>
+        </label>
+        <label>Activity 1 hour earlier
+          <input name="lag_1" type="number" step="any" value="80.5" required>
+        </label>
+        <label>Activity 2 hours earlier
+          <input name="lag_2" type="number" step="any" value="75.2" required>
+        </label>
+        <label>Activity 24 hours earlier
+          <input name="lag_24" type="number" step="any" value="90.0" required>
+        </label>
+      </div>
+      <button type="submit">Get forecast</button>
+      <div id="result" role="status" hidden>
+        <span id="status"></span>
+        <strong id="value"></strong>
+      </div>
+    </form>
+    <footer><a href="/docs">API documentation</a></footer>
+  </main>
+  <script>
+    const form = document.querySelector('#forecast');
+    const button = form.querySelector('button');
+    const result = document.querySelector('#result');
+    const status = document.querySelector('#status');
+    const value = document.querySelector('#value');
+    const format = new Intl.NumberFormat('en', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const hourLabel = hour => String(hour).padStart(2, '0') + ':00';
+
+    form.addEventListener('submit', async event => {
+      event.preventDefault();
+      const features = Object.fromEntries([...new FormData(form)].map(([key, input]) => [key, Number(input)]));
+      button.disabled = true;
+      value.textContent = '';
+      status.textContent = 'Calculating forecast…';
+      result.hidden = false;
+      try {
+        const response = await fetch('/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(features)
+        });
+        if (response.status === 422) {
+          status.textContent = 'Check that all four fields contain valid numbers and the hour is 0–23.';
+          return;
+        }
+        if (!response.ok) throw new Error('Prediction request failed');
+        const { prediction } = await response.json();
+        if (!Number.isFinite(prediction)) throw new Error('Invalid prediction');
+        const endHour = (features.hour + 1) % 24;
+        status.textContent = 'Forecast for ' + hourLabel(features.hour) + '–' + hourLabel(endHour);
+        value.textContent = format.format(prediction) + ' relative units';
+      } catch {
+        status.textContent = 'Could not load a forecast. Try again.';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
